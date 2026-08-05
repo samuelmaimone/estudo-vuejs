@@ -1,94 +1,72 @@
-<!--
-https://eugenkiss.github.io/7guis/tasks/#crud
--->
-
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
-
-const names = reactive(['Emil, Hans', 'Mustermann, Max', 'Tisch, Roman'])
-const selected = ref('')
-const prefix = ref('')
-const first = ref('')
-const last = ref('')
-
-const filteredNames = computed(() =>
-  names.filter((n) =>
-    n.toLowerCase().startsWith(prefix.value.toLowerCase())
-  )
-)
-
-watch(selected, (name) => {
-  [last.value, first.value] = name.split(', ')
+const props = defineProps({
+  itens: Array
 })
 
-function create() {
-  if (hasValidInput()) {
-    const fullName = `${last.value}, ${first.value}`
-    if (!names.includes(fullName)) {
-      names.push(fullName)
-      first.value = last.value = ''
-    }
-  }
+const emit = defineEmits([
+  "remove-item"
+])
+
+function tirarItem(id) {
+  emit("remove-item", id)
 }
 
-function update() {
-  if (hasValidInput() && selected.value) {
-    const i = names.indexOf(selected.value)
-    names[i] = selected.value = `${last.value}, ${first.value}`
-  }
-}
-
-function del() {
-  if (selected.value) {
-    const i = names.indexOf(selected.value)
-    names.splice(i, 1)
-    selected.value = first.value = last.value = ''
-  }
-}
-
-function hasValidInput() {
-  return first.value.trim() && last.value.trim()
-}
 </script>
 
 <template>
-  <div><input v-model="prefix" placeholder="Filter prefix"></div>
-
-  <select size="5" v-model="selected">
-    <option v-for="name in filteredNames" :key="name">{{ name }}</option>
-  </select>
-
-  <label>Name: <input v-model="first"></label>
-  <label>Surname: <input v-model="last"></label>
-
-  <div class="buttons">
-    <button @click="create">Create</button>
-    <button @click="update">Update</button>
-    <button @click="del">Delete</button>
+  <div>
+    <h1>Itens cadastrados</h1>
+    <table>
+      <tr>
+        <th>Id</th>
+        <th>Nome</th>
+        <th>Preco</th>
+        <th>Ação</th>
+      </tr>
+      <tr v-for="item in props.itens" :key="item.id">
+        <td> {{ item.id }}</td>
+        <td> {{ item.nome }}</td>
+        <td> R${{ item.preco }}</td>
+        <td><button type="button" @click="tirarItem(item.id)">Remover</button></td>
+      </tr>
+    </table>
   </div>
 </template>
 
-<style>
-* {
-  font-size: inherit;
+<style scoped>
+div {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif
 }
 
-input {
-  display: block;
-  margin-bottom: 10px;
+h1 {
+  color: rgb(74, 123, 126);
 }
 
-select {
-  float: left;
-  margin: 0 1em 1em 0;
-  width: 14em;
+table, td, th {
+  border-bottom: 1px solid #ddd;
+  padding: 10px;
 }
 
-.buttons {
-  clear: both;
+th {
+  background-color: rgb(74, 123, 126);
+  color: white;
 }
 
-button + button {
-  margin-left: 5px;
+table {
+  border-collapse: collapse;
+}
+
+tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+button {
+  background-color: rgb(214, 13, 13);
+  color: white;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 3px;
+  font-size: 15px;
+  cursor: pointer;
 }
 </style>
