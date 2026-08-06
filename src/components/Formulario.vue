@@ -1,60 +1,147 @@
 <script setup>
 import { ref } from 'vue'
 
-const nome = ref("")
-const preco = ref("")
-const erroNome = ref("")
-const erroPreco = ref("")
+const props = defineProps({
+    item: Object
+})
+
+const nome = ref(props.item ? props.item.nome : "")
+const preco = ref(props.item ? props.item.preco : "")
+const data = ref(props.item ? props.item.data : "")
+const categoria = ref(props.item ? props.item.categoria : "")
+const stat = ref(props.item ? props.item.status : "")
+const desc = ref(props.item ? props.item.desc : "")
 
 const emit = defineEmits([
-    "add-item"
+    "add-item",
+    "edit-item"
 ])
 
 function criarItem() {
-    erroNome.value = ""
-    erroPreco.value = ""
 
     const novoItem = {
+        id: props.item ? props.item.id : null,
         nome: nome.value,
-        preco: Number(preco.value)
+        preco: Number(preco.value),
+        data: data.value,
+        categoria: categoria.value,
+        status: stat.value,
+        desc: desc.value
     }
 
-    emit("add-item", novoItem)
+    if (props.item) {
+        emit("edit-item", novoItem)
+    } else {
+        emit("add-item", novoItem)
 
-    nome.value = ""
-    preco.value = ""
+        nome.value = ""
+        preco.value = ""
+        data.value = ""
+        categoria.value = ""
+        stat.value = ""
+        desc.value = ""
+    }
 }
-
-
 </script>
 
 <template>
+    <h1>{{ props.item ? "Editar Item" : "Cadastro de Itens" }}</h1>
+
     <div id="form">
-        <h1>Cadastro de itens</h1>
         <form id="item-form" @submit.prevent="criarItem">
+
             <div class="input-container">
-                <label for="nome">Item: </label>
-                <input type="text" id="nome" name="nome" v-model="nome" placeholder="Nome do item" required>
+                <label for="nome">Item:</label>
+                <input
+                    type="text"
+                    id="nome"
+                    v-model="nome"
+                    placeholder="Nome do item"
+                    required
+                >
             </div>
+
             <div class="input-container">
-                <label for="preco">Preco: </label>
-                <input type="number" step="0.01" min="0.01" id="preco" name="preco" v-model="preco" placeholder="R$"
-                    required>
+                <label for="preco">Preço:</label>
+                <input
+                    type="number"
+                    id="preco"
+                    step="0.01"
+                    min="0.01"
+                    v-model="preco"
+                    placeholder="R$"
+                    required
+                >
             </div>
-            <input id="submit" type="submit">
+
+            <div class="input-container">
+                <label for="data">Data:</label>
+                <input
+                    type="date"
+                    id="data"
+                    v-model="data"
+                >
+            </div>
+
+            <div class="input-container">
+                <label for="categoria">Categoria:</label>
+
+                <select
+                    id="categoria"
+                    v-model="categoria"
+                >
+                    <option disabled value="">Selecione...</option>
+                    <option value="eletro">Eletrônicos</option>
+                    <option value="esc">Escritório</option>
+                    <option value="serv">Serviços</option>
+                    <option value="outros">Outros</option>
+                </select>
+
+            </div>
+
+            <div class="input-container">
+                <label for="stat">Status:</label>
+
+                <select
+                    id="stat"
+                    v-model="stat"
+                >
+                    <option disabled value="">Selecione...</option>
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo</option>
+                </select>
+
+            </div>
+
+            <div class="input-container">
+                <label for="desc">Descrição:</label>
+
+                <textarea
+                    id="desc"
+                    v-model="desc"
+                    placeholder="Descreva o item"
+                ></textarea>
+
+            </div>
+
+            <input
+                id="submit"
+                type="submit"
+                :value="props.item ? 'Salvar Alterações' : 'Cadastrar'"
+            >
+
         </form>
     </div>
 </template>
 
-<style>
-#form {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    border-bottom: 4px solid rgba(74, 123, 126, 0.63);
-    max-width: 400px;
-}
-
+<style scoped>
 h1 {
     color: rgb(74, 123, 126);
+}
+
+#form {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 400px;
 }
 
 #item-form {
@@ -70,11 +157,18 @@ h1 {
     margin-bottom: 10px;
 }
 
-.input-container input {
+.input-container input,
+.input-container select,
+.input-container textarea {
     font-size: 15px;
     border-radius: 3px;
-    border-width: 1px;
+    border: 1px solid #ccc;
     padding: 5px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
 }
 
 input[type="submit"] {

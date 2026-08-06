@@ -1,15 +1,15 @@
 <script setup>
-const props = defineProps({
-  itens: Array
-})
+  const props = defineProps({
+    itens: Array
+  })
 
-const emit = defineEmits([
-  "remove-item"
-])
+  const emit = defineEmits([
+    "remove-item"
+  ])
 
-function tirarItem(id) {
-  emit("remove-item", id)
-}
+  function tirarItem(id) {
+    emit("remove-item", id)
+  }
 
 </script>
 
@@ -21,13 +21,27 @@ function tirarItem(id) {
         <th>Id</th>
         <th>Nome</th>
         <th>Preco</th>
+        <th>Data</th>
+        <th>Categoria</th>
+        <th>Status</th>
+        <th>Descricao</th>
         <th>Ação</th>
       </tr>
       <tr v-for="item in props.itens" :key="item.id">
         <td> {{ item.id }}</td>
         <td> {{ item.nome }}</td>
         <td> R${{ item.preco }}</td>
-        <td><button type="button" @click="tirarItem(item.id)">Remover</button></td>
+        <td> {{ item.data ? item.data.split('-').reverse().join('/') : '---' }}</td>
+        <td> {{ item.categoria }}</td>
+        <td> {{ item.status }}</td>
+        <td> {{ item.desc }}</td>
+        <td>
+          <button type="button" @click="tirarItem(item.id)">Remover</button>
+          <RouterLink :to="`/editar/${item.id}`">
+              <button>Editar</button>
+          </RouterLink>
+          <button type="button" @click="tirarItem(item.id)">Visualizar</button>
+        </td>
       </tr>
     </table>
   </div>

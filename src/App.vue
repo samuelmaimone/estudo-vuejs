@@ -1,68 +1,104 @@
 <script setup>
-import { ref, computed } from 'vue';
-import Formulario from './components/Formulario.vue';
-import ListarItens from './components/ListarItens.vue';
+  import { ref, computed } from 'vue'
+  import Navbar from './components/Navbar.vue'
+  import Footer from './components/Footer.vue'
 
-const itens = ref([])
+  const itens = ref([])
+  const proxId = ref(1)
 
-const proxId = ref(1)
-
-const totalItens = computed(function(){
-  return itens.value.length
-})
-
-const somaPrecos = computed(function(){
-  let soma = 0;
-  for(let item of itens.value){
-    soma += item.preco
-  }
-  return soma
-})
-
-const mediaPrecos = computed(function(){
-  if(totalItens.value === 0){
-    return 0
-  }
-  return (somaPrecos.value / totalItens.value)
-})
-
-function adicionarItem(item) {
-  item.id = proxId.value
-
-  proxId.value++
-
-  itens.value.push(item)
-
-}
-
-function removerItem(id) {
-  itens.value = itens.value.filter(function (itemAtual) {
-    return itemAtual.id !== id
+  const totalItens = computed(function(){
+    return itens.value.length
   })
+
+  const somaPrecos = computed(function(){
+    let soma = 0;
+    for(let item of itens.value){
+      soma += item.preco
+    }
+    return soma
+  })
+
+  const mediaPrecos = computed(function(){
+    if(totalItens.value === 0){
+      return 0
+    }
+    return (somaPrecos.value / totalItens.value)
+  })
+  
+  function adicionarItem(item) {
+    item.id = proxId.value
+
+    proxId.value++
+
+    itens.value.push(item)
+
+  }
+
+  function removerItem(id) {
+    itens.value = itens.value.filter(function (itemAtual) {
+      return itemAtual.id !== id
+    })
+  }
+
+  function editarItem(itemEditado) {
+
+  const item = itens.value.find(function(itemAtual) {
+    return itemAtual.id === itemEditado.id
+  })
+
+  if (item) {
+    item.nome = itemEditado.nome
+    item.preco = itemEditado.preco
+    item.data = itemEditado.data
+    item.categoria = itemEditado.categoria
+    item.status = itemEditado.status
+    item.desc = itemEditado.desc
+  }
+
 }
 
 </script>
 
 <template>
-  <div>
-    <Formulario @add-item="adicionarItem" />
-    <ListarItens class="lista" :itens="itens" @remove-item="removerItem" />
-    <div id="estatisticas">
-      <p><b>Total de itens:</b> {{ totalItens }}</p>
-      <p><b>Preco total:</b> R${{ somaPrecos }}</p>
-      <p><b>Media de preços:</b> R${{ mediaPrecos }}</p>
-    </div>
-  </div>
+  <Navbar />
+
+  <main class="main-container">
+    <RouterView v-slot="{ Component }">
+      <component
+        :is="Component"
+        :itens="itens"
+        :total-itens="totalItens"
+        :soma-precos="somaPrecos"
+        :media-precos="mediaPrecos"
+        :adicionar-item="adicionarItem"
+        :remover-item="removerItem"
+        :editar-item="editarItem"
+      />
+    </RouterView>
+  </main>
+
+  <Footer />
 </template>
 
-<style scoped>
+<style>
+  * {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
 
-.lista {
-  margin-bottom: 40px
-}
+  .main-container {
+    max-width: 1200px;
+    min-height: calc(100vh - 260px);
+    margin: 30px auto;
+    padding: 0 20px;
+  }
 
-#estatisticas {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+  h1 {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 30px;
+  }
 
 </style>
