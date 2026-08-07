@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router"
 import HomeView from "../views/HomeView.vue"
 import CadastroView from "../views/CadastroView.vue"
 import EditarView from "../views/EditarView.vue"
+import VisualizarView from "@/views/VisualizarView.vue"
 
 const router = createRouter({
     history: createWebHistory(),
@@ -21,6 +22,11 @@ const router = createRouter({
             path: "/editar/:id",
             name: "editar",
             component: EditarView
+        },
+        {
+            path: "/visualizar/:id",
+            name: "visualizar",
+            component: VisualizarView
         }
     ]
 })

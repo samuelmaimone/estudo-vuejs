@@ -1,4 +1,5 @@
 <script setup>
+import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 
 const props = defineProps({
@@ -11,6 +12,7 @@ const data = ref(props.item ? props.item.data : "")
 const categoria = ref(props.item ? props.item.categoria : "")
 const stat = ref(props.item ? props.item.status : "")
 const desc = ref(props.item ? props.item.desc : "")
+const router = useRouter()
 
 const emit = defineEmits([
     "add-item",
@@ -18,7 +20,6 @@ const emit = defineEmits([
 ])
 
 function criarItem() {
-
     const novoItem = {
         id: props.item ? props.item.id : null,
         nome: nome.value,
@@ -33,14 +34,9 @@ function criarItem() {
         emit("edit-item", novoItem)
     } else {
         emit("add-item", novoItem)
-
-        nome.value = ""
-        preco.value = ""
-        data.value = ""
-        categoria.value = ""
-        stat.value = ""
-        desc.value = ""
+        
     }
+    router.push('/')
 }
 </script>
 
@@ -52,49 +48,28 @@ function criarItem() {
 
             <div class="input-container">
                 <label for="nome">Item:</label>
-                <input
-                    type="text"
-                    id="nome"
-                    v-model="nome"
-                    placeholder="Nome do item"
-                    required
-                >
+                <input type="text" id="nome" v-model="nome" placeholder="Nome do item" required>
             </div>
 
             <div class="input-container">
                 <label for="preco">Preço:</label>
-                <input
-                    type="number"
-                    id="preco"
-                    step="0.01"
-                    min="0.01"
-                    v-model="preco"
-                    placeholder="R$"
-                    required
-                >
+                <input type="number" id="preco" step="0.01" min="0.01" v-model="preco" placeholder="R$" required>
             </div>
 
             <div class="input-container">
                 <label for="data">Data:</label>
-                <input
-                    type="date"
-                    id="data"
-                    v-model="data"
-                >
+                <input type="date" id="data" v-model="data">
             </div>
 
             <div class="input-container">
                 <label for="categoria">Categoria:</label>
 
-                <select
-                    id="categoria"
-                    v-model="categoria"
-                >
+                <select id="categoria" v-model="categoria">
                     <option disabled value="">Selecione...</option>
-                    <option value="eletro">Eletrônicos</option>
-                    <option value="esc">Escritório</option>
-                    <option value="serv">Serviços</option>
-                    <option value="outros">Outros</option>
+                    <option value="Eletro">Eletrônicos</option>
+                    <option value="Escritorio">Escritório</option>
+                    <option value="Servicos">Serviços</option>
+                    <option value="Outros">Outros</option>
                 </select>
 
             </div>
@@ -102,33 +77,19 @@ function criarItem() {
             <div class="input-container">
                 <label for="stat">Status:</label>
 
-                <select
-                    id="stat"
-                    v-model="stat"
-                >
+                <select id="stat" v-model="stat">
                     <option disabled value="">Selecione...</option>
                     <option value="ativo">Ativo</option>
                     <option value="inativo">Inativo</option>
                 </select>
-
             </div>
 
             <div class="input-container">
                 <label for="desc">Descrição:</label>
-
-                <textarea
-                    id="desc"
-                    v-model="desc"
-                    placeholder="Descreva o item"
-                ></textarea>
-
+                <textarea id="desc" v-model="desc" placeholder="Descreva o item"></textarea>
             </div>
 
-            <input
-                id="submit"
-                type="submit"
-                :value="props.item ? 'Salvar Alterações' : 'Cadastrar'"
-            >
+            <input id="submit" type="submit" :value="props.item ? 'Salvar' : 'Cadastrar'">
 
         </form>
     </div>

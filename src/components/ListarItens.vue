@@ -1,21 +1,24 @@
 <script setup>
+  import { useRoute } from 'vue-router'
+
+  const route = useRoute()
+
   const props = defineProps({
     itens: Array
   })
 
-  const emit = defineEmits([
-    "remove-item"
-  ])
+  const emit = defineEmits(['remove-item'])
 
   function tirarItem(id) {
-    emit("remove-item", id)
+    emit('remove-item', id)
   }
 
 </script>
 
 <template>
   <div>
-    <h1>Itens cadastrados</h1>
+    <h1 v-if="route.params.id == null">Itens cadastrados</h1>
+    <h1 v-else>Visualizar - item {{ route.params.id }}</h1>
     <table>
       <tr>
         <th>Id</th>
@@ -36,11 +39,15 @@
         <td> {{ item.status }}</td>
         <td> {{ item.desc }}</td>
         <td>
-          <button type="button" @click="tirarItem(item.id)">Remover</button>
+          <i type="button" class="material-icons" @click="tirarItem(item.id)">delete</i>
+
           <RouterLink :to="`/editar/${item.id}`">
-              <button>Editar</button>
+            <i class="material-icons">edit</i>
           </RouterLink>
-          <button type="button" @click="tirarItem(item.id)">Visualizar</button>
+
+          <RouterLink v-if="route.params.id == null" :to="`/visualizar/${item.id}`">
+            <i class="material-icons">visibility</i>
+          </RouterLink>
         </td>
       </tr>
     </table>
@@ -74,13 +81,14 @@ tr:nth-child(even) {
   background-color: #f2f2f2;
 }
 
-button {
-  background-color: rgb(214, 13, 13);
+i {
+  background-color: rgb(74, 123, 126);
   color: white;
-  padding: 5px 10px;
+  padding: 10px 20px;
+  margin: 5px;
   border: none;
   border-radius: 3px;
-  font-size: 15px;
+  font-size: 20px;
   cursor: pointer;
 }
 </style>

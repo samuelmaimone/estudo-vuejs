@@ -41,21 +41,19 @@
   }
 
   function editarItem(itemEditado) {
+    const item = itens.value.find(function(itemAtual) {
+      return itemAtual.id === itemEditado.id
+    })
 
-  const item = itens.value.find(function(itemAtual) {
-    return itemAtual.id === itemEditado.id
-  })
-
-  if (item) {
-    item.nome = itemEditado.nome
-    item.preco = itemEditado.preco
-    item.data = itemEditado.data
-    item.categoria = itemEditado.categoria
-    item.status = itemEditado.status
-    item.desc = itemEditado.desc
+    if (item) {
+      item.nome = itemEditado.nome
+      item.preco = itemEditado.preco
+      item.data = itemEditado.data
+      item.categoria = itemEditado.categoria
+      item.status = itemEditado.status
+      item.desc = itemEditado.desc
+    }
   }
-
-}
 
 </script>
 
